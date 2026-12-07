@@ -33,7 +33,7 @@
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "esbuild": "^0.28.2",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "vite": "^8.4.0"
   },
   "overrides": {
