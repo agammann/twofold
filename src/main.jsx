@@ -7,6 +7,7 @@ import { compareInBrowser } from './lib/compare.mjs';
 import { compareWithVisitorKey } from './lib/hosted-compare.mjs';
 import { stopDownload } from './lib/browser-model.mjs';
 import BrowserModelPanel from './components/browser-model-panel.jsx';
+import SavedReport from './components/saved-report.jsx';
 import './style.css';
 import './theme.css';
 
@@ -130,7 +131,8 @@ function App() {
     <form onSubmit={compare}><label className="question-label" htmlFor="question">The question</label><textarea className="question" id="question" value={data.question} required minLength={3} maxLength={4000} rows={1} onChange={e=>update('question',e.target.value)} placeholder="What question were both answers responding to?" disabled={busy}/>
       <div className="answer-grid"><AnswerEditor id="A" data={data} update={update} disabled={busy}/><AnswerEditor id="B" data={data} update={update} disabled={busy}/></div>
       <div className="source-input"><label htmlFor="source-urls">Source URLs <span>(optional, up to three public pages)</span></label><textarea id="source-urls" rows={2} value={sourceUrls} onChange={e=>{setSourceUrls(e.target.value);setResult(null);setError('');setNotice('');}} disabled={busy} aria-describedby="source-hint" placeholder="https://…"/><p id="source-hint">One public HTTPS URL per line. Leave blank to compare without web evidence.</p></div>
-      <div className="form-actions"><div className="secondary-actions"><button className="quiet" type="button" disabled={busy} onClick={()=>{setData(d=>({...d,answerA:d.answerB,answerB:d.answerA,nameA:d.nameB,nameB:d.nameA}));setResult(null);setNotice('Answers swapped.');setError('');}}><Icon type="swap"/>Swap answers</button><button className="quiet" type="button" disabled={busy} onClick={()=>{setData({...example});setSourceUrls('');setResult(null);setError('');setNotice('Example loaded. Compare to get a live evaluation.');}}><Icon type="file"/>Load example</button></div>
+      <div className="form-actions"><div className="secondary-actions"><button className="quiet" type="button" disabled={busy} onClick={()=>{setData(d=>({...d,answerA:d.answerB,answerB:d.answerA,nameA:d.nameB,nameB:d.nameA}));setResult(null);setNotice('Answers swapped.');setError('');}}><Icon type="swap"/>Swap answers</button><button className="quiet" type="button" disabled={busy} onClick={()=>{setData({...example});setSourceUrls('');setResult(null);setError('');setNotice('Example loaded. Compare to get a live evaluation.');}}><Icon type="file"/>Load example</button>
+        <a className="quiet" href="?example=saved" target="_blank" rel="noopener">View saved result</a></div>
       <div className="primary-actions"><button className="primary" type="submit" disabled={busy}>{busy?'Comparing…':mode==='hosted'?'Compare with OpenAI':'Compare answers'}{busy?<span className="spinner"/>:<Icon type="arrow"/>}</button></div></div>
       <p className="privacy">{mode==='browser'?'Comparison runs on your device. Model files download from public hosts. Answers are not sent to a model service.':'Hosted comparison uses your API account. OpenAI receives the question, answers, and supplied source text; author labels stay in this tab. Provider data policies apply.'} Source URLs, when supplied, are fetched through this site. This version checks the pages you supply rather than searching the web.</p>
     </form>
@@ -142,4 +144,6 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById('root')).render(<App/>);
+const showSaved = new URLSearchParams(location.search).get('example') === 'saved';
+if (showSaved) document.title = 'Saved example report · Twofold';
+createRoot(document.getElementById('root')).render(showSaved ? <SavedReport/> : <App/>);

@@ -87,6 +87,23 @@ try {
   report.checks.push(
     "Initial GPT-5.4 mode makes no comparison or model download.",
   );
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "View saved result" }).click();
+  const saved = await popup;
+  await saved.getByRole("heading", { name: "Twofold comparison", level: 1 }).waitFor();
+  assert.equal(await saved.title(), "Saved example report · Twofold");
+  const markdownExample = await readFile(path.join(root, "docs/example-report.md"), "utf8");
+  const headings = [...markdownExample.matchAll(/^#{1,3} (.+)$/gm)].map(m => m[1]);
+  assert.deepEqual(await saved.getByRole("heading").allTextContents(), headings);
+  assert.equal(await saved.locator("pre").count(), 0);
+  assert.equal(await saved.getByRole("link", { name: "README" }).getAttribute("href"),
+    "https://github.com/agammann/twofold#try-a-comparison");
+  await saved.getByRole("link", { name: "Jump to verdict" }).click();
+  assert.equal(await saved.locator(":target").textContent(), "Verdict");
+  assert((await saved.locator("main").innerText()).includes("Answer B is better supported"));
+  assert.equal(await saved.getByRole("link", { name: "Back to Twofold" }).getAttribute("href"), "/");
+  await saved.close();
+  report.checks.push("Saved example opens before entering a key or loading inputs.");
   await page.getByRole("button", { name: "Load example", exact: true }).click();
   assert.equal(requests.length, 0);
   await page
