@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+Open the saved example report without running inference. Update the transitive dependency `css-what` to 8.1.0 to address selector parsing and serialization advisories.
+
 ## 1.1.2
 
 Record the dependency and verification-tool updates already merged after 1.1.1, including Express 5.3, React 19.3.1, Vite 8.3.8 and Playwright 1.65. Keep the source launcher's Node 24 guidance aligned with the supported setup. Add current frozen-install, production-build, controlled browser and genuine native WebMCP evidence.
