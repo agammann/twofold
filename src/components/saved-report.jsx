@@ -38,7 +38,7 @@ function reportBlocks() {
 
 export default function SavedReport() {
   return <main className="saved-report">
-    <div>Saved example result · <a href="#verdict">Jump to verdict</a></div>
+    <div>Recorded verdict from September 2026 · <strong>Answer B is better supported</strong> · <a href="#verdict">Jump to verdict</a></div>
     {reportBlocks()}
     <a href="/">Back to Twofold</a>
   </main>;

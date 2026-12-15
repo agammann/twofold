@@ -126,7 +126,7 @@ function App() {
           document.getElementById('question')?.focus();
         }}>Load example</button>
       </div>
-      <p id="example-hint">Read a saved comparison in a new tab or load its inputs here. No key, model download or charge.</p>
+      <p id="example-hint">The recorded example favors Answer B. View it in a new tab or load the inputs here. Neither action runs a new comparison. No key, model download or charge.</p>
     </section>
     <section className="inference-choice" aria-label="Comparison mode">
       <fieldset disabled={busy}><legend>Choose how to compare</legend><div className="mode-options">

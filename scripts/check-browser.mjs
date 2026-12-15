@@ -124,7 +124,9 @@ try {
     "https://github.com/agammann/twofold#try-a-comparison");
   await saved.getByRole("link", { name: "Jump to verdict" }).click();
   assert.equal(await saved.locator(":target").textContent(), "Verdict");
-  assert((await saved.locator("main").innerText()).includes("Answer B is better supported"));
+  const verdict = await saved.locator("#verdict + p").textContent();
+  assert.equal(verdict, "Answer B is better supported");
+  assert.equal(await saved.locator("main > div:first-child strong").textContent(), verdict);
   assert.equal(await saved.getByRole("link", { name: "Back to Twofold" }).getAttribute("href"), "/");
   await saved.close();
   report.checks.push("Saved example opens before entering a key or loading inputs.");
