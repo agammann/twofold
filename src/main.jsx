@@ -115,6 +115,19 @@ function App() {
   }
   return <><header className="topbar"><div className="nav-inner"><a className="brand" href="/" aria-label="Twofold home"><Icon type="logo"/>twofold</a><nav aria-label="Main navigation"><a href="#compare" className="active">Compare</a><button onClick={()=>howRef.current.showModal()}>How it works</button><a href="https://github.com/agammann/twofold" target="_blank" rel="noopener noreferrer">GitHub<Icon type="arrow" width="15" height="15"/></a></nav></div></header>
     <main id="compare"><div className="intro"><h1>Two answers. A clearer picture.</h1><p>Compare the reasoning. Check the claims. See what holds up.</p></div>
+    <section className="example-start" aria-label="Example comparison">
+      <div className="secondary-actions">
+        <a className="quiet" href="?example=saved" target="_blank" rel="noopener" aria-describedby="example-hint"><Icon type="file"/>View saved result</a>
+        <button className="quiet" type="button" disabled={busy} onClick={()=>{
+          flushSync(()=>{
+            setData({...example});setSourceUrls('');setResult(null);setError('');
+            setNotice('Example loaded. Review the question and answers before comparing.');
+          });
+          document.getElementById('question')?.focus();
+        }}>Load example</button>
+      </div>
+      <p id="example-hint">Read a saved comparison in a new tab or load its inputs here. No key, model download or charge.</p>
+    </section>
     <section className="inference-choice" aria-label="Comparison mode">
       <fieldset disabled={busy}><legend>Choose how to compare</legend><div className="mode-options">
         <label><input type="radio" name="inference-mode" value="browser" checked={mode==='browser'} onChange={()=>{setMode('browser');setApiKey('');setError('');setNotice('Browser mode selected. The API key was cleared.');}}/>On this device <span>Experimental · no API charge · WebGPU</span></label>
@@ -131,8 +144,7 @@ function App() {
     <form onSubmit={compare}><label className="question-label" htmlFor="question">The question</label><textarea className="question" id="question" value={data.question} required minLength={3} maxLength={4000} rows={1} onChange={e=>update('question',e.target.value)} placeholder="What question were both answers responding to?" disabled={busy}/>
       <div className="answer-grid"><AnswerEditor id="A" data={data} update={update} disabled={busy}/><AnswerEditor id="B" data={data} update={update} disabled={busy}/></div>
       <div className="source-input"><label htmlFor="source-urls">Source URLs <span>(optional, up to three public pages)</span></label><textarea id="source-urls" rows={2} value={sourceUrls} onChange={e=>{setSourceUrls(e.target.value);setResult(null);setError('');setNotice('');}} disabled={busy} aria-describedby="source-hint" placeholder="https://…"/><p id="source-hint">One public HTTPS URL per line. Leave blank to compare without web evidence.</p></div>
-      <div className="form-actions"><div className="secondary-actions"><button className="quiet" type="button" disabled={busy} onClick={()=>{setData(d=>({...d,answerA:d.answerB,answerB:d.answerA,nameA:d.nameB,nameB:d.nameA}));setResult(null);setNotice('Answers swapped.');setError('');}}><Icon type="swap"/>Swap answers</button><button className="quiet" type="button" disabled={busy} onClick={()=>{setData({...example});setSourceUrls('');setResult(null);setError('');setNotice('Example loaded. Compare to get a live evaluation.');}}><Icon type="file"/>Load example</button>
-        <a className="quiet" href="?example=saved" target="_blank" rel="noopener">View saved result</a></div>
+      <div className="form-actions"><div className="secondary-actions"><button className="quiet" type="button" disabled={busy} onClick={()=>{setData(d=>({...d,answerA:d.answerB,answerB:d.answerA,nameA:d.nameB,nameB:d.nameA}));setResult(null);setNotice('Answers swapped.');setError('');}}><Icon type="swap"/>Swap answers</button></div>
       <div className="primary-actions"><button className="primary" type="submit" disabled={busy}>{busy?'Comparing…':mode==='hosted'?'Compare with OpenAI':'Compare answers'}{busy?<span className="spinner"/>:<Icon type="arrow"/>}</button></div></div>
       <p className="privacy">{mode==='browser'?'Comparison runs on your device. Model files download from public hosts. Answers are not sent to a model service.':'Hosted comparison uses your API account. OpenAI receives the question, answers, and supplied source text; author labels stay in this tab. Provider data policies apply.'} Source URLs, when supplied, are fetched through this site. This version checks the pages you supply rather than searching the web.</p>
     </form>

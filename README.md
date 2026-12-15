@@ -8,8 +8,8 @@ This source tree is version 1.1.3. See the [latest published release](https://gi
 
 ## Try a comparison
 
-1. Start with **OpenAI with your key**, or choose the experimental **On this device** option.
-2. Enter the question and both answers, or select **Load example**. Optional author labels stay local and are excluded from evaluation.
+1. Select **View saved result** to open a recorded example in a new tab. You can inspect the verdict and reasoning without a key, model download or charge.
+2. Select **Load example** to fill the form without running a comparison, or enter your own question and answers. To run a new comparison, choose **OpenAI with your key** (paid) or the experimental **On this device** option. Optional author labels stay local and are excluded from evaluation.
 3. Optionally add up to three public HTTPS source-page URLs, one per line.
 4. Compare, then inspect the verdict, reasoning, claims, source citations, and complete improved answer.
 5. Export a Markdown report to keep the inputs and result. Refresh clears the form and current report.

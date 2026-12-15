@@ -74,6 +74,14 @@ try {
       })
       .catch(() => {});
   });
+  const exampleRequests = [];
+  const watchExamples = (request) => {
+    const url = new URL(request.url());
+    if (request.method() !== "GET" || url.origin !== origin || url.pathname.startsWith("/api/")) {
+      exampleRequests.push(url.pathname);
+    }
+  };
+  context.on("request", watchExamples);
   await page.goto(origin);
   await page
     .getByRole("heading", {
@@ -87,8 +95,24 @@ try {
   report.checks.push(
     "Initial GPT-5.4 mode makes no comparison or model download.",
   );
+  const savedLink = page.getByRole("link", { name: "View saved result", exact: true });
+  const loadExample = page.getByRole("button", { name: "Load example", exact: true });
+  const modes = page.getByRole("region", { name: "Comparison mode" });
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const link = await savedLink.boundingBox();
+    const load = await loadExample.boundingBox();
+    const choices = await modes.boundingBox();
+    assert(link && load && choices && link.y >= 0 && link.y + link.height <= 900);
+    assert(link.y + link.height <= load.y || (link.y === load.y && link.x + link.width <= load.x));
+    assert(load.y + load.height <= choices.y);
+    await savedLink.focus();
+    await page.keyboard.press("Tab");
+    assert(await loadExample.evaluate(node => node === document.activeElement));
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   const popup = page.waitForEvent("popup");
-  await page.getByRole("link", { name: "View saved result" }).click();
+  await savedLink.press("Enter");
   const saved = await popup;
   await saved.getByRole("heading", { name: "Twofold comparison", level: 1 }).waitFor();
   assert.equal(await saved.title(), "Saved example report · Twofold");
@@ -104,7 +128,14 @@ try {
   assert.equal(await saved.getByRole("link", { name: "Back to Twofold" }).getAttribute("href"), "/");
   await saved.close();
   report.checks.push("Saved example opens before entering a key or loading inputs.");
-  await page.getByRole("button", { name: "Load example", exact: true }).click();
+  assert.equal(await page.locator("#question").inputValue(), "");
+  await loadExample.click();
+  for (const selector of ["#question", "#answer-A", "#answer-B"]) {
+    assert((await page.locator(selector).inputValue()).length > 0);
+  }
+  assert(await page.locator("#question").evaluate(node => node === document.activeElement));
+  context.off("request", watchExamples);
+  assert.deepEqual(exampleRequests, []);
   assert.equal(requests.length, 0);
   await page
     .getByRole("button", { name: "Compare with OpenAI", exact: true })

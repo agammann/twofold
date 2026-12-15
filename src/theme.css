@@ -14,6 +14,13 @@
 @media(max-width:760px){.nav-inner,.topbar nav{height:62px;min-height:62px}.brand{font-size:24px}.brand svg{width:27px;height:27px}.topbar nav a,.topbar nav button{font-size:12px}.topbar nav .active:after{bottom:-14px}.intro{margin:28px 0 25px}.intro h1{font-size:32px;line-height:1.18;letter-spacing:-1px}.intro p{font-size:14px;max-width:300px}.question{min-height:86px;font-size:16px;padding:14px 15px}.answer-grid{gap:18px;margin-top:20px}.editor-fields textarea{min-height:133px;font-size:15px}.answer-editor h2{font-size:14px}.secondary-actions .quiet{font-size:12px;padding:10px 12px}.primary-actions{gap:14px}.primary{min-height:44px;font-size:12px}.web-option{font-size:12px}.privacy{text-align:left;font-size:10px}.reasoning+.reasoning{padding:17px 18px;border-top:1px solid #d9e0eb}.reasoning-grid{gap:18px}.verdict{padding:20px}.verdict h3{font-size:25px}.verdict>p:first-of-type{font-size:16px}.report-nav{gap:22px}.report-nav a{font-size:12px}.section-heading h2{font-size:21px}.claim{gap:10px}.empty-result{padding:31px 4px}.empty-result h2{font-size:22px}}@media(max-width:400px){.intro h1{font-size:29px}.brand{font-size:22px}.topbar nav{gap:12px}.brand svg{width:24px;height:24px}.primary{padding:12px 13px}.primary svg{width:16px;height:16px}.report-nav{gap:18px}}
 @media(max-width:400px){.nav-inner{height:auto;min-height:0;flex-direction:column;align-items:flex-start;padding:14px 0 0;gap:5px}.topbar nav{width:100%;height:42px;min-height:42px;justify-content:space-between;gap:16px}.topbar nav a,.topbar nav button{white-space:nowrap}.topbar nav .active:after{bottom:-4px}}
 .secondary-actions{flex-wrap:wrap}
+.example-start{text-align:center;margin-bottom:24px}
+.example-start .secondary-actions{justify-content:center}
+.example-start .quiet{min-height:44px;font-size:14px;background:#fff}
+.example-start a.quiet{background:var(--sage);color:var(--green);border-color:#b9cffa;font-weight:600;text-decoration:none}
+.example-start .quiet:hover{border-color:var(--green);text-decoration:underline}
+.example-start p{margin:10px auto 0;color:#4b5c79;font-size:13px;line-height:1.5}
+@media(max-width:420px){.example-start .quiet{width:100%;justify-content:center}}
 .saved-report{overflow-wrap:anywhere;line-height:1.6;max-width:72ch;margin:auto;padding:28px 20px 56px}
 .saved-report a{color:#2459c4;text-decoration:underline}
 .saved-report blockquote{font-size:14px;color:#485870;margin:20px 0}
