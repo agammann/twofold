@@ -119,6 +119,9 @@ try {
   const markdownExample = await readFile(path.join(root, "docs/example-report.md"), "utf8");
   const headings = [...markdownExample.matchAll(/^#{1,3} (.+)$/gm)].map(m => m[1]);
   assert.deepEqual(await saved.getByRole("heading").allTextContents(), headings);
+  assert.equal(await saved.getByRole("heading", { name: "Weaknesses" }).count(), 1);
+  assert.equal(await saved.locator("h3 + h2, h3 + h3, h3:last-child").count(), 0);
+  assert.match(await saved.locator("main > div:first-child").innerText(), /original answer order/);
   assert.equal(await saved.locator("pre").count(), 0);
   assert.equal(await saved.getByRole("link", { name: "README" }).getAttribute("href"),
     "https://github.com/agammann/twofold#try-a-comparison");
@@ -136,6 +139,10 @@ try {
     assert((await page.locator(selector).inputValue()).length > 0);
   }
   assert(await page.locator("#question").evaluate(node => node === document.activeElement));
+  const originalB = await page.locator("#answer-B").inputValue();
+  await page.getByRole("button", { name: "Swap answers" }).click();
+  assert.equal(await page.locator("#answer-A").inputValue(), originalB);
+  assert.match(await page.locator("#example-hint").innerText(), /Answer B in the original order/);
   context.off("request", watchExamples);
   assert.deepEqual(exampleRequests, []);
   assert.equal(requests.length, 0);

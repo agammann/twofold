@@ -45,8 +45,6 @@ It claims the sequence is not a wash and results in a net loss.
 * The calculation is correct.
 * It directly addresses the net result.
 
-### Weaknesses
-
 ## Agreements
 * Both answers recognize that the question is about whether the two percentage changes offset each other.
 
