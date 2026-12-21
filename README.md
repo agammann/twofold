@@ -2,6 +2,8 @@
 
 Compare two answers to the same question. Examine the argument each answer actually makes, check disputed claims, and review an explained verdict with exact quotations.
 
+**Do a 20% increase and a 20% decrease cancel out?** Start with 100 and you get **100 → 120 → 96**. The decrease applies to 120. [See why the saved comparison favors Answer B](docs/example-report.md#verdict).
+
 [Use Twofold](https://twofold.alx21.chatgpt.site) · [Download source](https://github.com/agammann/twofold/releases/latest) · [Verification](docs/VERIFICATION.md)
 
 This source tree is version 1.1.3. See the [latest published release](https://github.com/agammann/twofold/releases/latest) for downloadable source and checksums.
