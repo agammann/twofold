@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Twofold · Compare percentage changes</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+h1,h2,p { margin: 0 }
+button,input,select { font: inherit; color: inherit }
+button,select { cursor: pointer }
+button { background: none; border: 0; font-weight: 650 }
+a { color: inherit; text-underline-offset: 4px }
+header { display: flex; align-items: center; justify-content: space-between }
+header a { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; text-decoration: none; min-height: 44px }
+header a:hover { text-decoration: underline }
+body { color: #142039; background: #fff }
+:focus-visible { outline: 3px solid #2456dc; outline-offset: 4px }
+header,main,footer { width: min(1040px, 91%); margin: auto }
+header { height: 78px; border-bottom: 1px solid #dfe4ef }
+strong { display: flex; gap: 10px; align-items: center; font-size: 24px; letter-spacing: -.05em }
+h1 { font-size: clamp(29px, 4.1vw, 48px); letter-spacing: -.05em; line-height: 1.12; margin: 38px 0 32px; text-wrap: balance }
+main { display: grid; grid-template-columns: 1fr 1.12fr; gap: 0 5%; grid-template-rows: auto auto 1fr }
+h1 { grid-column: 1/-1; }
+h1 span { color: #1b50d6; white-space: nowrap }
+.field:focus-within { outline: 3px solid #2456dc; outline-offset: 2px }
+.field input:focus-visible { outline: none }
+.controls { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; align-items: end }
+label,.label { display: block; font-weight: 650; font-size: 15px; margin-bottom: 8px }
+.field { display: flex; align-items: center; border: 1px solid #a8b4cb; padding: 0 14px; border-radius: 9px; color: #475771; font-size: 20px }
+input[type=number] { border: 0; background: none; color: #142039; width: 100%; font-weight: 600; height: 50px; min-width: 0 }
+input[type=range] { margin: -6px 0 0; width: 100%; height: 32px; cursor: pointer; accent-color: #235beb; grid-column: 1/-1 }
+[aria-invalid=true] { color: #a12614 !important }
+#hint { font-size: 14px; color: #a12614; grid-column: 1/-1 }
+.actions { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 12px }
+button { padding: 9px 14px; background: #eff4ff; color: #184ac1; border-radius: 8px; font-size: 15px; min-height: 44px }
+button:hover { background: #dae5ff }
+#reset { background: none; color: #455572 }
+#reset:hover { text-decoration: underline }
+article { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 21px 0; border-top: 1px solid #dce2ed }
+article b { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font-size: 19px; background: #e6efff; color: #1a50c9 }
+article:last-child b { background: #efeaff; color: #6335c2 }
+h2 { font-size: 18px; letter-spacing: -.025em; margin: 4px 0 6px }
+article p,footer { color: #475771 }
+.result { grid-column: 2; grid-row: 2/4; align-self: start; border: 1px solid #d9e3fb; border-radius: 20px; background: #f3f7ff; padding: 30px 34px; min-width: 0 }
+.value { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px }
+#end { font-size: clamp(38px,5.5vw,72px); font-weight: 660; letter-spacing: -.055em; line-height: 1.1; color: #164cd1 }
+#end.long { font-size: clamp(31px,4.5vw,46px) }
+#loss { background: #e1eafe; padding: 4px 10px; color: #193f94; font-size: 15px; font-weight: 650; border-radius: 20px }
+.plot { position: relative; height: 136px; margin: 34px 0 0 }
+.plot svg { width: 100%; height: 100%; display: block }
+.point { position: absolute; width: 12px; height: 12px; border-radius: 100%; transform: translate(-50%,-50%); background: white; border: 3px solid #2256d7 }
+.point span { background: #f3f7ff; padding: 0 2px; border-radius: 4px; position: absolute; bottom: 11px; left: 50%; transform: translateX(-50%); font-weight: 700; font-size: 16px }
+.axis { display: flex; justify-content: space-between; color: #495c7e; font-size: 14px; font-weight: 600; margin-top: 6px }
+.axis span { width: 28%; text-align: center }
+#formula { text-align: center; margin: 18px 0 22px; font-size: 18px; font-weight: 600 }
+#verdict { border-top: 1px solid #ccd8ef; padding-top: 20px; color: #163f9f; font-size: 21px }
+footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; margin: 36px auto; padding-top: 16px; border-top: 1px solid #dfe4ef }
+@media (max-width: 840px) {
+  header,main,footer { max-width: 580px }
+  header { height: 60px }
+  main { display: block }
+  h1 { margin: 21px 0 }
+  .controls { gap: 12px }
+  .field { padding: 0 9px }
+  input[type=number] { height: 42px }
+  .result { margin-top: 10px; padding: 18px 16px; border-radius: 14px }
+  .plot { height: 95px; margin-top: 30px }
+  .point span { font-size: 14px }
+  #formula { margin: 10px 0 12px; font-size: 16px }
+  #verdict { padding-top: 12px; font-size: 18px }
+  .actions { margin-top: 12px }
+  article { padding: 14px 0 }
+  footer { margin-top: 14px }
+}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path fill="#275eea" d="M1 3h19L11 29H1z"/><path fill="#7540d6" d="M31 29H12L21 3h10z"/><path fill="#203ba2" d="M11 29V13L21 3z"/></svg>Twofold</strong>
+  <a href="https://github.com/agammann/twofold"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
+</header>
+<main>
+  <h1>Do <span id="increase">+20%</span> and <span id="decrease">−20%</span> cancel out?</h1>
+  <section class="controls" aria-label="Example inputs">
+    <div><label for="start">Starting value</label><div class="field"><input id="start" type="number" min="0" max="9999" value="100" inputmode="numeric" required></div></div>
+    <div><label for="rate">Percentage</label><div class="field"><input id="rate" type="number" min="0" max="100" value="20" inputmode="numeric" required>%</div></div>
+    <input id="slider" aria-label="Percentage slider" type="range" min="0" max="100" value="20">
+    <p id="hint" role="alert" hidden>Use whole numbers from 0 to 9,999 and 0 to 100%. The last valid example stays visible.</p>
+  </section>
+  <section class="result" aria-label="Calculation">
+    <span class="label">Final value</span>
+    <div class="value" aria-live="polite" aria-atomic="true"><span id="end"></span><span id="loss"></span></div>
+    <div class="plot" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#9cbaff" stop-opacity=".55"/><stop offset="1" stop-color="#9cbaff" stop-opacity="0"/></linearGradient></defs>
+        <path id="area" fill="url(#wash)"/>
+        <path id="base" stroke="#8392af" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+        <path id="line" stroke="#2256d7" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="point"><span></span></div><div class="point"><span></span></div><div class="point"><span></span></div>
+    </div>
+    <div class="axis" aria-hidden="true"><span>Start</span><span id="up"></span><span id="down"></span></div>
+    <p id="formula"></p>
+    <div aria-live="polite" aria-atomic="true"><h2 id="verdict"></h2><p id="why"></p></div>
+  </section>
+  <section aria-label="Compare answers">
+    <div class="actions"><button id="swap">Swap answers</button><button id="reset">Reset example</button></div>
+    <article><b>A</b><div><h2 id="titleA"></h2><p id="textA"></p></div></article>
+    <article><b>B</b><div><h2 id="titleB"></h2><p id="textB"></p></div></article>
+  </section>
+</main>
+<footer><span>Local arithmetic adapted from the saved example. No live AI.</span>
+  <a href="https://github.com/agammann/twofold/blob/d01d5bc53ac401f979c90a8fe1c32b910ef00843/docs/example-report.md#verdict">Saved comparison</a>
+</footer>
+<script>
+const byId = id => document.getElementById(id);
+const start = byId('start'), rate = byId('rate'), slider = byId('slider');
+let swapped = false;
+let original = 100, percent = 20;
+
+// Use ten-thousandths so every allowed input has an exact displayed result.
+const format = n => String(n / 10000);
+
+function plot(values) {
+  const span = values[1] - values[2];
+  const path = values.map((value, i) => {
+    const x = 14 + 36 * i;
+    const y = span ? 17 + 68 * (values[1] - value) / span : 54;
+    const point = document.querySelectorAll('.point')[i];
+    point.style.left = x + '%';
+    point.style.top = y + '%';
+    point.firstElementChild.textContent = format(value);
+    if (!i) byId('base').setAttribute('d', 'M4 ' + y + 'H96');
+    return (i ? 'L' : 'M') + x + ' ' + y;
+  }).join(' ');
+  byId('line').setAttribute('d', path);
+  byId('area').setAttribute('d', path + ' V100 H14 Z');
+}
+
+function render() {
+  const p = percent, first = original * 10000;
+  const middle = original * (100 + p) * 100;
+  const last = original * (100 + p) * (100 - p);
+  const same = first === last;
+  const final = format(last), peak = format(middle);
+  const simpler = swapped ? 'B' : 'A', sequential = swapped ? 'A' : 'B';
+  byId('end').textContent = final;
+  byId('end').classList.toggle('long', final.length > 5);
+  byId('loss').textContent = same ? 'No change' : p * p / 100 + '% loss';
+  byId('increase').textContent = '+' + p + '%';
+  byId('decrease').textContent = '−' + p + '%';
+  byId('up').textContent = '+' + p + '%';
+  byId('down').textContent = '−' + p + '%';
+  plot([first, middle, last]);
+  byId('formula').textContent = original + ' × ' + (100 + p)/100 + ' × ' + (100 - p)/100 + ' = ' + final;
+  byId('title' + simpler).textContent = 'Predicts ' + original;
+  byId('text' + simpler).textContent = 'Add and subtract ' + p + '% of ' + original + '. The two amounts cancel.';
+  byId('title' + sequential).textContent = 'Predicts ' + final;
+  byId('text' + sequential).textContent = 'Increase ' + original + ' by ' + p + '% to get ' + peak + '. Then take ' + p + '% off ' + peak + '.';
+  byId('verdict').textContent = same ? 'Both answers give ' + final : 'Answer ' + sequential + ' is better supported';
+  byId('why').textContent = !original ? 'Both steps start at zero, so neither changes the value. A relative loss from zero is undefined.'
+    : !p ? 'At 0%, both steps change the value by zero. The base stays at ' + original + '.'
+    : 'The decrease applies to ' + peak + '. You add ' + format(middle-first) + ' but subtract ' + format(middle-last) + ', leaving ' + format(first-last) + ' less than you started with.';
+}
+
+function update() {
+  const valid = field => field.validity.valid && Number.isInteger(field.valueAsNumber);
+  for (const field of [start, rate]) field.setAttribute('aria-invalid', !valid(field));
+  byId('hint').hidden = valid(start) && valid(rate);
+  if (!byId('hint').hidden) return;
+  original = start.valueAsNumber;
+  percent = rate.valueAsNumber;
+  slider.value = percent;
+  render();
+}
+start.oninput = rate.oninput = update;
+slider.oninput = () => { rate.value = slider.value; update(); };
+byId('swap').onclick = () => { swapped = !swapped; render(); };
+byId('reset').onclick = () => {
+  start.value = 100;
+  rate.value = 20;
+  swapped = false;
+  update();
+};
+update();
+</script>
+</body>
+</html>
