@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+Device comparisons preserve literal tags and entities in plain-text source imports. The report schema reuses exact quotations extracted from each answer. Legacy live checks now explain that calls are paid and require `OPENAI_API_KEY`.
+
 ## 1.1.3
 
 Open the saved example report without running inference. Update the transitive dependency `css-what` to 8.1.0 to address selector parsing and serialization advisories.

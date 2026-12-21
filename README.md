@@ -8,7 +8,7 @@ Compare two answers to the same question. Examine the argument each answer actua
 
 [Use Twofold](https://twofold.alx21.chatgpt.site) · [Download source](https://github.com/agammann/twofold/releases/latest) · [Verification](docs/VERIFICATION.md)
 
-This source tree is version 1.1.3. See the [latest published release](https://github.com/agammann/twofold/releases/latest) for downloadable source and checksums.
+This source tree is version 1.1.4. See the [latest published release](https://github.com/agammann/twofold/releases/latest) for downloadable source and checksums.
 
 ## Try a comparison
 
@@ -51,7 +51,7 @@ Only enter a key into an instance you trust. A short-lived, restricted verificat
 
 ## Run locally
 
-Use Node.js **24** and npm. Download `twofold_<version>_source.zip` and `SHA256SUMS` from the latest release, replacing `<version>` with its version number. Then verify the ZIP's SHA256 and extract it into a new folder. On Windows, `Get-FileHash .\twofold_<version>_source.zip -Algorithm SHA256` prints the value to compare with the checksum file. From the extracted root:
+Use Node.js **24** and npm. Download `twofold_1.1.4_source.zip` and `SHA256SUMS` from [release 1.1.4](https://github.com/agammann/twofold/releases/tag/v1.1.4). Then verify the ZIP's SHA256 and extract it into a new folder. On Windows, `Get-FileHash .\twofold_1.1.4_source.zip -Algorithm SHA256` prints the value to compare with the checksum file. From the extracted root:
 
 ```sh
 npm ci
