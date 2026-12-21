@@ -12,7 +12,7 @@ if (args.length && (args.length !== 2 || args[0] !== '--case' || !cases.some(c =
   process.exit(1);
 }
 try { loadEnvFile(new URL('../.env.local', import.meta.url)); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-if (!process.env.OPENAI_API_KEY) { console.error('Configure your API key with npm run setup first.'); process.exit(1); }
+if (!process.env.OPENAI_API_KEY) { console.error('This paid legacy check requires OPENAI_API_KEY in the environment.'); process.exit(1); }
 const model = process.env.OPENAI_MODEL || 'gpt-5.4-mini';
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, baseURL: 'https://api.openai.com/v1', maxRetries: 0, timeout: 175000 });
 const selected = args.length ? cases.filter(c => c.id === args[1]) : cases;

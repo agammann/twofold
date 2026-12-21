@@ -12,6 +12,19 @@ test('static allowlist protects server files and allows browser model assets thr
  const csp=home.headers.get('Content-Security-Policy');assert.match(csp,/https:\/\/esm.run/);assert.match(csp,/wasm-unsafe-eval/);assert.match(csp,/frame-ancestors 'none'/);
  const head=await handler.fetch(new Request('https://twofold.example/',{method:'HEAD'}),{});assert.equal(await head.text(),'');
 });
+test('device imports preserve plain text when parsed as HTML', async () => {
+ const { parseHTML } = await import('linkedom/worker');
+ const text = 'Use <code> and &amp; literally.';
+ const handler = createHostedHandler({}, {sourceFetch: async () =>
+   new Response(text, {headers:{'Content-Type':'text/plain; charset=utf-8'}})});
+ const response = await handler.fetch(new Request('https://twofold.example/api/source',{
+   method:'POST', headers:{Origin:'https://twofold.example'},
+   body:JSON.stringify({url:'https://example.org/guide'}),
+ }));
+ assert.equal(response.status, 200);
+ const {html} = await response.json();
+ assert.equal(parseHTML('<html><body>'+html+'</body></html>').document.body.textContent, text);
+});
 test('public source imports reject invalid URLs and cross-origin requests',async()=>{
  const handler=createHostedHandler();
  for(const url of ['http://127.0.0.1','https://localhost','https://user:secret@example.com','file:///etc/passwd']){const r=await handler.fetch(new Request('https://twofold.example/api/source',{method:'POST',headers:{Origin:'https://twofold.example'},body:JSON.stringify({url})}),{});assert.equal(r.status,400);}

@@ -4,7 +4,7 @@ import { evaluate } from '../server/evaluate.mjs';
 import assert from 'node:assert/strict';
 
 try{loadEnvFile(new URL('../.env.local',import.meta.url));}catch(e){if(e.code!=='ENOENT')throw e;}
-if(!process.env.OPENAI_API_KEY)throw new Error('Configure your API key with npm run setup first.');
+if(!process.env.OPENAI_API_KEY)throw new Error('This paid legacy check requires OPENAI_API_KEY in the environment.');
 const client=new OpenAI({apiKey:process.env.OPENAI_API_KEY,baseURL:'https://api.openai.com/v1',maxRetries:0});
 const model=process.env.OPENAI_MODEL||'gpt-5.4-mini';
 const input={question:'Is a 20% increase followed by a 20% decrease a wash?',answerA:'Yes. The percentages cancel each other out, so you end up where you started.',answerB:'No. Starting at 100, a 20% increase gives 120. A 20% decrease then gives 96, a 4% loss.',web:false};

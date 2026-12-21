@@ -20,7 +20,11 @@ export function createHostedHandler(assets={},dependencies={}){return {async fet
    try{body=await readLimited(request,10000);}
    catch(error){return json({error:error.message==='This page is too large to import.'?'The source import request is too large.':'The source import request could not be read.'},error.message==='This page is too large to import.'?413:400);}
    const page=await importSource(JSON.parse(body).url,{...dependencies,signal:request.signal});
-   return json({url:page.url,html:page.html});
+   // The device client parses this field as HTML even for plain-text sources.
+   const html = /^text\/plain(?:;|$)/i.test(page.contentType)
+     ? page.html.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+     : page.html;
+   return json({url:page.url,html});
   }catch(error){return json({error:error instanceof SourceError?error.message:'This source could not be imported. Check the URL and try again.'},400);}
  }
  if(request.method==='GET'||request.method==='HEAD'){const asset=assets[url.pathname];if(asset)return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0)),{headers:{...headers,'Content-Type':asset.type}});}

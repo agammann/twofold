@@ -48,26 +48,27 @@ export const Report = z.object({
 });
 
 export function quoteOptions(original) {
-  const chunks = [];
+  const chunks = new Set();
   // Keep every option an exact substring. Bound quote lengths and enum size.
   for (const paragraph of original.split(/\n+/)) {
     for (let offset = 0; offset < paragraph.length; offset += 480) {
       const chunk = paragraph.slice(offset, offset + 480).trim();
-      if (chunk) chunks.push(chunk);
+      if (chunk) chunks.add(chunk);
     }
   }
-  return [...new Set(chunks)];
+  return [...chunks];
 }
 
 export function reportSchemaFor(input) {
-  const answerSchema = original => Answer.extend({ reasoning: z.array(z.discriminatedUnion('basis', [
-    z.object({ explanation: text, basis: z.literal('stated'), quote: z.enum(quoteOptions(original)) }),
+  const quotes = { A: quoteOptions(input.answerA), B: quoteOptions(input.answerB) };
+  const answerSchema = options => Answer.extend({ reasoning: z.array(z.discriminatedUnion('basis', [
+    z.object({ explanation: text, basis: z.literal('stated'), quote: z.enum(options) }),
     z.object({ explanation: text, basis: z.literal('inferred'), quote: z.literal('') }),
   ])).max(5).describe('Use an empty array for a bare conclusion with no supplied reasoning.') });
-  const claims = ['A', 'B'].map(id => Claim.extend({ answer: z.literal(id), quote: z.enum(quoteOptions(input[`answer${id}`])) }));
-  const common = quoteOptions(input.answerA).filter(q => input.answerB.includes(q));
+  const claims = ['A', 'B'].map(id => Claim.extend({ answer: z.literal(id), quote: z.enum(quotes[id]) }));
+  const common = quotes.A.filter(q => input.answerB.includes(q));
   if (common.length) claims.push(Claim.extend({ answer: z.literal('both'), quote: z.enum(common) }));
-  const schema = Report.extend({ answerA: answerSchema(input.answerA), answerB: answerSchema(input.answerB), claims: z.array(z.discriminatedUnion('answer', claims)).max(6) });
+  const schema = Report.extend({ answerA: answerSchema(quotes.A), answerB: answerSchema(quotes.B), claims: z.array(z.discriminatedUnion('answer', claims)).max(6) });
   // Identical content cannot justify preferring one author's answer over the other.
   // Equality says nothing about truth: both identical answers can still be wrong.
   return input.answerA === input.answerB ? schema.extend({
