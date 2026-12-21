@@ -12,7 +12,11 @@ export async function compareInBrowser(raw, sourceUrls, signal, runGeneration=ge
   const response=await fetch('/api/source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url}),signal});
   const data=await response.json();if(!response.ok)throw Error(data.error||'Source import failed.');
   const doc=new DOMParser().parseFromString(data.html,'text/html');
-  doc.querySelectorAll('script,style,nav,footer,header').forEach(e=>e.remove());
+  doc.querySelectorAll('script,style,nav,footer,header,noscript,template').forEach(e=>e.remove());
+  // Detached documents have no layout to separate adjacent blocks or cells.
+  doc.body.querySelectorAll('p,div,br,hr,h1,h2,h3,h4,h5,h6,li,dt,dd,td,th,pre,blockquote,section,article').forEach(e=>{
+   e.before(' '); e.after(' ');
+  });
   const text=(doc.body.textContent||'').replace(/\s+/g,' ').trim();
   if(!text)throw Error('This source has no readable text.');
   if(text.length>12000)throw Error('This source is too long for a browser comparison. Choose a shorter page.');

@@ -78,3 +78,20 @@ test('complete claims and optional empty or inferred reasoning remain available'
   assert.equal(result.claims[0].answer,'B');
   assert.equal(result.claims[0].quote,input.answerB);
 });
+
+test('imported evidence separates paragraphs, line breaks and table cells', async t => {
+  const { DOMParser } = await import('linkedom/worker');
+  const { sourceText } = await import('../server/source.mjs');
+  const url = 'https://example.com/data';
+  const html = '<html><body><p>1<b>2</b></p><p>3<br>4</p><table><tr><th>10</th><td>25</td></tr></table></body></html>';
+  const expected = '12 3 4 10 25';
+  assert.equal(sourceText({ url, html, contentType: 'text/html' }).text, expected);
+  globalThis.DOMParser = DOMParser;
+  t.after(() => { delete globalThis.DOMParser; });
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ url, html }));
+  const values = responses();
+  await compareInBrowser(input, url, undefined, async messages => {
+    assert.equal(JSON.parse(messages[1].content).input.research[0].text, expected);
+    return { value: values.shift(), model: 'test-only' };
+  });
+});

@@ -48,6 +48,8 @@ export function sourceText(page) {
     const { document } = parseHTML(page.html);
     title = document.querySelector('title')?.textContent.trim() || title;
     document.querySelectorAll('head,title,script,style,nav,footer,header,noscript,template').forEach(element => element.remove());
+    // Linkedom's innerText joins adjacent table cells without a separator.
+    document.querySelectorAll('td,th').forEach(cell => { cell.before(' '); cell.after(' '); });
     // Fragments can have several top-level elements or loose text, so retain
     // every sibling while excluding doctype and comment nodes.
     text = [...document.childNodes].map(node => node.nodeType === 1 ? node.innerText : node.nodeType === 3 ? node.textContent : '').join(' ');
