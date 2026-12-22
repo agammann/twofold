@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5
+
+Keep adjacent table cells separate when importing HTML on the server and in the browser. Browser imports also preserve spaces between blocks and at line breaks, and skip `noscript` and `template` content.
+
 ## 1.1.4
 
 Device comparisons preserve literal tags and entities in plain-text source imports. The report schema reuses exact quotations extracted from each answer. Legacy live checks now explain that calls are paid and require `OPENAI_API_KEY`.
