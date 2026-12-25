@@ -80,18 +80,25 @@ test('complete claims and optional empty or inferred reasoning remain available'
 });
 
 test('imported evidence separates paragraphs, line breaks and table cells', async t => {
-  const { DOMParser } = await import('linkedom/worker');
   const { sourceText } = await import('../server/source.mjs');
   const url = 'https://example.com/data';
   const html = '<html><body><p>1<b>2</b></p><p>3<br>4</p><table><tr><th>10</th><td>25</td></tr></table></body></html>';
   const expected = '12 3 4 10 25';
   assert.equal(sourceText({ url, html, contentType: 'text/html' }).text, expected);
-  globalThis.DOMParser = DOMParser;
-  t.after(() => { delete globalThis.DOMParser; });
   t.mock.method(globalThis, 'fetch', async () => Response.json({ url, html }));
   const values = responses();
   await compareInBrowser(input, url, undefined, async messages => {
     assert.equal(JSON.parse(messages[1].content).input.research[0].text, expected);
     return { value: values.shift(), model: 'test-only' };
   });
+});
+
+test('browser evidence import rejects unreadable and oversized pages before any model generation', async t => {
+  const url = 'https://example.com/evidence';
+  let html = '<style>only styling</style><script>only script</script>';
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ url, html }));
+  const never = async () => { throw Error('Generation must not run.'); };
+  await assert.rejects(compareInBrowser(input, url, undefined, never), /no readable text/);
+  html = '<p>' + 'a'.repeat(12001) + '</p>';
+  await assert.rejects(compareInBrowser(input, url, undefined, never), /too long for a browser comparison/);
 });

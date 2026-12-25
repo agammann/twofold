@@ -13,7 +13,7 @@ test('static allowlist protects server files and allows browser model assets thr
  const head=await handler.fetch(new Request('https://twofold.example/',{method:'HEAD'}),{});assert.equal(await head.text(),'');
 });
 test('device imports preserve plain text when parsed as HTML', async () => {
- const { parseHTML } = await import('linkedom/worker');
+ const { parse } = await import('parse5');
  const text = 'Use <code> and &amp; literally.';
  const handler = createHostedHandler({}, {sourceFetch: async () =>
    new Response(text, {headers:{'Content-Type':'text/plain; charset=utf-8'}})});
@@ -23,7 +23,8 @@ test('device imports preserve plain text when parsed as HTML', async () => {
  }));
  assert.equal(response.status, 200);
  const {html} = await response.json();
- assert.equal(parseHTML('<html><body>'+html+'</body></html>').document.body.textContent, text);
+ const body = parse('<html><body>'+html+'</body></html>').childNodes.find(n=>n.tagName==='html').childNodes.find(n=>n.tagName==='body');
+ assert.deepEqual(body.childNodes.map(n=>n.value), [text]);
 });
 test('public source imports reject invalid URLs and cross-origin requests',async()=>{
  const handler=createHostedHandler();

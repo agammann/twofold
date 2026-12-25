@@ -1,4 +1,4 @@
-import { parseHTML } from 'linkedom/worker';
+import { htmlEvidence } from '../shared/html-evidence.mjs';
 import { publicUrl, readLimited } from '../shared/url-policy.mjs';
 
 export class SourceError extends Error {}
@@ -44,15 +44,9 @@ export async function importSource(url, { signal, fetchImpl = fetch, sourceFetch
 export function sourceText(page) {
   let text = page.html, title = new URL(page.url).hostname;
   if (/^text\/html(?:;|$)/i.test(page.contentType)) {
-    // Parse full documents directly: a doctype is not valid body.innerHTML.
-    const { document } = parseHTML(page.html);
-    title = document.querySelector('title')?.textContent.trim() || title;
-    document.querySelectorAll('head,title,script,style,nav,footer,header,noscript,template').forEach(element => element.remove());
-    // Linkedom's innerText joins adjacent table cells without a separator.
-    document.querySelectorAll('td,th').forEach(cell => { cell.before(' '); cell.after(' '); });
-    // Fragments can have several top-level elements or loose text, so retain
-    // every sibling while excluding doctype and comment nodes.
-    text = [...document.childNodes].map(node => node.nodeType === 1 ? node.innerText : node.nodeType === 3 ? node.textContent : '').join(' ');
+    const parsed = htmlEvidence(page.html);
+    title = parsed.title || title;
+    text = parsed.text;
   }
   text = text.replace(/\s+/g, ' ').trim();
   if (!text) throw new SourceError('This source has no readable text.');

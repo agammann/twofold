@@ -11,16 +11,11 @@ export async function compareInBrowser(raw, sourceUrls, signal, runGeneration=ge
  for(const url of urls){
   const response=await fetch('/api/source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url}),signal});
   const data=await response.json();if(!response.ok)throw Error(data.error||'Source import failed.');
-  const doc=new DOMParser().parseFromString(data.html,'text/html');
-  doc.querySelectorAll('script,style,nav,footer,header,noscript,template').forEach(e=>e.remove());
-  // Detached documents have no layout to separate adjacent blocks or cells.
-  doc.body.querySelectorAll('p,div,br,hr,h1,h2,h3,h4,h5,h6,li,dt,dd,td,th,pre,blockquote,section,article').forEach(e=>{
-   e.before(' '); e.after(' ');
-  });
-  const text=(doc.body.textContent||'').replace(/\s+/g,' ').trim();
+  const { htmlEvidence } = await import('../../shared/html-evidence.mjs');
+  const {title,text}=htmlEvidence(data.html);
   if(!text)throw Error('This source has no readable text.');
   if(text.length>12000)throw Error('This source is too long for a browser comparison. Choose a shorter page.');
-  const source={id:`S${sources.length+1}`,url:data.url,title:doc.title||new URL(data.url).hostname};
+  const source={id:`S${sources.length+1}`,url:data.url,title:title||new URL(data.url).hostname};
   sources.push(source);research.push({...source,text});
  }
  const content={question:input.question,answerA:input.answerA,answerB:input.answerB,today:new Date().toISOString().slice(0,10),sources,research};
