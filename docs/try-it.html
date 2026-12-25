@@ -76,6 +76,12 @@ footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wr
   article { padding: 14px 0 }
   footer { margin-top: 14px }
 }
+.practice { width:min(1040px,91%);margin:28px auto;padding:24px;border:1px solid #d9e3fb;border-radius:16px }
+.practice select { padding:10px;max-width:100%;border:1px solid #a8b4cb;border-radius:8px;background:#fff }
+.practice .answers { display:grid;gap:10px;margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(220px,1fr)) }
+.practice .answers button { text-align:left;line-height:1.5;padding:14px }
+.practice .answers [aria-pressed=true] { outline:2px solid #2456dc }
+.practice p {margin:8px 0}
 </style>
 </head>
 <body>
@@ -113,6 +119,19 @@ footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wr
     <article><b>B</b><div><h2 id="titleB"></h2><p id="textB"></p></div></article>
   </section>
 </main>
+<section class="practice" aria-labelledby="practice-heading">
+  <h2 id="practice-heading">Try another evidence comparison</h2>
+  <p>Select a fictional example, choose the better supported answer, then compare your choice with the supplied evidence. No model is called.</p>
+  <label for="practice-case">Example</label>
+  <select id="practice-case"><option value="discount">Discount and tax</option><option value="hours">Library opening hours</option><option value="shipping">Shipping estimate</option></select>
+  <div id="practice-question"></div>
+  <div class="answers" role="group" aria-label="Choose the better supported answer">
+    <button id="practice-a" aria-pressed="false"></button>
+    <button id="practice-b" aria-pressed="false"></button>
+  </div>
+  <details><summary>Inspect supplied evidence</summary><p id="practice-evidence"></p></details>
+  <p id="practice-verdict" role="status">Choose an answer to see the evidence-based assessment.</p>
+</section>
 <footer><span>Local arithmetic adapted from the saved example. No live AI.</span>
   <a href="https://github.com/agammann/twofold/blob/d01d5bc53ac401f979c90a8fe1c32b910ef00843/docs/example-report.md#verdict">Saved comparison</a>
 </footer>
@@ -187,6 +206,43 @@ byId('reset').onclick = () => {
   update();
 };
 update();
+
+const cases = {
+  discount: { question: "An item costs $100. A 20% discount applies before 10% tax. What is the final total?",
+    answers: ["$90: add 10% of the original price to the discounted price.", "$88: the discounted price is $80, then tax is $8."],
+    evidence: "Fictional receipt rules: apply discount first, then calculate tax on the discounted subtotal.", supported: 1,
+    reasoning: "The supplied rule applies tax to $80, not $100. $80 + $8 = $88." },
+  hours: { question: "Can someone enter the library at 7 pm on Tuesday?",
+    answers: ["Yes: the weekday schedule says the library closes at 8 pm.", "No: all days close at 6 pm."],
+    evidence: "Fictional posted hours: Mon–Fri 10 am–8 pm; Sat 10 am–6 pm; Sun closed.", supported: 0,
+    reasoning: "Tuesday is covered by the weekday hours. Saturday's closing time is not the weekday rule." },
+  shipping: { question: "Does a parcel always arrive by Friday?",
+    answers: ["Yes: Friday is guaranteed.", "No: the estimate is Friday but only a guaranteed delivery service promises it."],
+    evidence: "Fictional shipping notice: estimated arrival Friday; delays are possible. Guaranteed delivery is not included.", supported: 1,
+    reasoning: "The supplied notice calls Friday an estimate and expressly excludes guaranteed delivery." }
+};
+const practiceButtons = [byId("practice-a"), byId("practice-b")];
+function showPractice() {
+  const example = cases[byId("practice-case").value];
+  byId("practice-question").textContent = example.question;
+  byId("practice-evidence").textContent = example.evidence;
+  practiceButtons.forEach((button, i) => {
+    button.textContent = String.fromCharCode(65 + i) + " · " + example.answers[i];
+    button.setAttribute("aria-pressed", "false");
+  });
+  byId("practice-verdict").textContent = "Choose an answer to see the evidence-based assessment.";
+}
+practiceButtons.forEach((button, i) => button.addEventListener("click", () => {
+  const example = cases[byId("practice-case").value];
+  practiceButtons.forEach((el, j) => el.setAttribute("aria-pressed", String(j === i)));
+  byId("practice-verdict").textContent = (i === example.supported ? "Supported. " : "Answer " + String.fromCharCode(65 + example.supported) + " is better supported. ") + example.reasoning;
+}));
+byId("practice-case").addEventListener("change", showPractice);
+byId("reset").addEventListener("click", () => {
+  byId("practice-case").value = "discount";
+  showPractice();
+});
+showPractice();
 </script>
 </body>
 </html>
