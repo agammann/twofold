@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+- Compare fictional evidence in the interactive demo and update the HTML parser.
+
 ## 1.1.5
 
 Keep adjacent table cells separate when importing HTML on the server and in the browser. Browser imports also preserve spaces between blocks and at line breaks, and skip `noscript` and `template` content.
